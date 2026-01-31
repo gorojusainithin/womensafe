@@ -1,0 +1,7 @@
+flask
+requests
+openai
+geopy
+pandas
+scikit-learn
+joblib

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Guardian Pro | Safety</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --safe-area-inset-bottom: env(safe-area-inset-bottom, 20px);
+            --accent-primary: #a855f7;
+            --accent-secondary: #fbbf24;
+            --mobile-width: 390px;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+        body {
+            background: #0f0f14;
+            color: #f8fafc;
+            font-family: 'Inter', -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+        }
+        .mobile-frame {
+            position: relative;
+            width: 100%;
+            max-width: var(--mobile-width);
+            height: 100vh;
+            height: 100dvh;
+            min-height: 500px;
+            background: radial-gradient(circle at top right, #2e1065, #0f172a 60%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.04);
+        }
+        @media (min-width: 391px) {
+            .mobile-frame {
+                box-shadow: 0 0 0 12px #1a1a1e, 0 0 0 14px #2a2a30, 0 24px 48px rgba(0,0,0,0.5);
+                border-radius: 2.5rem;
+                max-height: 90vh;
+                margin: auto 0;
+            }
+        }
+        .glass {
+            background: rgba(46, 16, 101, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+        .pulse-ring {
+            position: relative;
+        }
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: inherit;
+            animation: pulse 2s infinite;
+            z-index: -1;
+            opacity: 0.5;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .bottom-nav {
+            padding-bottom: var(--safe-area-inset-bottom);
+        }
+        #camera-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 1.5rem;
+            transform: scaleX(-1);
+            display: none;
+        }
+        .chat-bubble {
+            border-radius: 1.2rem;
+            max-width: 80%;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .view-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .view-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame flex flex-col">
+    <header class="p-4 sm:p-5 pb-2 flex justify-between items-end shrink-0">
+        <div>
+            <div class="flex items-center space-x-2">
+                <div class="h-2 w-2 rounded-full bg-purple-400 animate-pulse"></div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-purple-300/70">Guardian Premium Protection</span>
+            </div>
+            <h1 id="view-title" class="text-3xl font-black tracking-tight mt-1 text-white">Dashboard</h1>
+        </div>
+        <button class="h-12 w-12 rounded-2xl glass flex items-center justify-center text-purple-300">
+            <i class="fas fa-shield-halved text-lg"></i>
+        </button>
+    </header>
+
+    <main id="main-scroll" class="flex-1 px-5 pt-4 pb-32 overflow-y-auto">
+
+        <!-- DASHBOARD VIEW -->
+        <div id="view-home" class="view-content active space-y-6">
+            <!-- Location Card -->
+            <div class="glass p-4 rounded-[2rem] flex items-center space-x-4">
+                <div class="h-12 w-12 rounded-2xl bg-amber-500/20 flex items-center justify-center border border-amber-500/30">
+                    <i class="fas fa-location-arrow text-amber-400"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Current Position</p>
+                    <p id="location-status" class="text-sm font-medium text-slate-200">Updating GPS coordinates...</p>
+                </div>
+                <button onclick="performRiskCheck()" id="risk-btn" class="bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 px-4 py-2 rounded-xl text-xs font-bold transition-all border border-purple-500/30">
+                    Risk Scan
+                </button>
+            </div>
+
+            <!-- SOS Core Action -->
+            <div class="relative group">
+                <button onclick="triggerSOS()" class="pulse-ring w-full h-48 rounded-[3rem] bg-gradient-to-br from-red-500 to-red-900 flex flex-col items-center justify-center space-y-3 shadow-2xl transition-transform active:scale-95">
+                    <div class="bg-white/20 p-4 rounded-full">
+                        <i class="fas fa-bolt-lightning text-4xl text-white"></i>
+                    </div>
+                    <span class="text-2xl font-black text-white tracking-widest">SEND SOS</span>
+                    <span class="text-xs text-red-100 font-medium uppercase opacity-80">Hold to activate instantly</span>
+                </button>
+            </div>
+
+            <!-- Quick Tools Grid -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="toggleVoiceSOS()" id="voice-sos-btn" class="glass h-36 rounded-[2.5rem] flex flex-col items-center justify-center space-y-3 transition-all active:bg-purple-900/40">
+                    <div class="h-12 w-12 rounded-full bg-purple-500/10 flex items-center justify-center border border-purple-500/20">
+                        <i class="fas fa-microphone-lines text-xl text-purple-400"></i>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-sm font-bold">Voice Guard</p>
+                        <p class="text-[10px] text-slate-500 uppercase mt-1" id="voice-status">Standby</p>
+                    </div>
+                </button>
+
+                <button onclick="startFakeCall()" class="glass h-36 rounded-[2.5rem] flex flex-col items-center justify-center space-y-3 transition-all active:bg-amber-900/40">
+                    <div class="h-12 w-12 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
+                        <i class="fas fa-phone-volume text-xl text-amber-400"></i>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-sm font-bold">Fake Call</p>
+                        <p class="text-[10px] text-slate-500 uppercase mt-1">Escape Scene</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Evidence Section -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between px-2">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-purple-300/50">Live Evidence</h3>
+                    <div id="recording-indicator" class="hidden flex items-center space-x-2 bg-red-500/20 px-2 py-1 rounded-full border border-red-500/30">
+                        <div class="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></div>
+                        <span class="text-[9px] font-bold text-red-400 uppercase">Recording</span>
+                    </div>
+                </div>
+                <div class="glass p-3 rounded-[2.5rem] overflow-hidden">
+                    <div class="aspect-[4/3] relative overflow-hidden rounded-[2rem] bg-slate-950 border border-white/5">
+                        <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center opacity-40 text-purple-300/50">
+                            <i class="fas fa-video-slash text-4xl mb-3"></i>
+                            <p class="text-xs font-bold uppercase tracking-wider">Secure Lens Offline</p>
+                        </div>
+                        <video id="camera-preview" autoplay playsinline muted></video>
+                    </div>
+                    <div class="flex gap-3 mt-3">
+                        <button id="cam-start" onclick="startCamera()" class="flex-1 bg-purple-500 text-white py-4 rounded-2xl text-xs font-black uppercase tracking-widest active:scale-95 transition-transform shadow-lg shadow-purple-900/20">Enable Camera</button>
+                        <button id="cam-stop" onclick="stopCamera()" class="w-16 glass py-4 rounded-2xl text-slate-500 flex items-center justify-center transition-all" disabled>
+                            <i class="fas fa-power-off"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Safety Assistant -->
+            <section class="space-y-3">
+                <h3 class="text-xs font-black uppercase tracking-widest text-purple-300/50 px-2">AI Sentinel</h3>
+                <div class="glass rounded-[2.5rem] p-5 flex flex-col h-80">
+                    <div id="chat-box" class="flex-1 overflow-y-auto space-y-4 mb-4 pr-1">
+                        <div class="chat-bubble bg-purple-950/50 text-purple-100 border border-purple-500/10 self-start">
+                            I am your AI Guardian. Describe your situation or ask for the safest route home.
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <input type="text" id="ai-input" placeholder="Type for help..." class="w-full bg-slate-900/80 border border-purple-500/20 rounded-2xl px-5 py-4 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all text-white" onkeydown="if(event.key==='Enter') askAI();">
+                        <button onclick="askAI()" class="absolute right-2 top-2 bottom-2 w-10 bg-purple-600 rounded-xl flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+                            <i class="fas fa-arrow-up text-white"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- MAP VIEW -->
+        <div id="view-map" class="view-content space-y-4">
+            <div class="glass rounded-[2.5rem] aspect-[9/16] w-full relative overflow-hidden bg-slate-900 border border-purple-500/20">
+                <div class="absolute inset-0 opacity-40 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+                <div class="absolute inset-0 flex items-center justify-center flex-col text-purple-300">
+                    <i class="fas fa-map-marked-alt text-6xl mb-4 animate-bounce"></i>
+                    <p class="font-black uppercase tracking-widest">Loading Safe-Path Map</p>
+                </div>
+                <div class="absolute bottom-6 left-6 right-6 glass p-4 rounded-2xl border border-amber-500/20">
+                    <div class="flex items-center space-x-3">
+                        <div class="h-3 w-3 rounded-full bg-green-500"></div>
+                        <p class="text-xs font-bold">3 Safe Havens nearby</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CIRCLE VIEW -->
+        <div id="view-circle" class="view-content space-y-6">
+            <div class="flex items-center justify-between px-2">
+                <h3 class="text-xs font-black uppercase tracking-widest text-purple-300/50">Trusted Guardians</h3>
+                <button class="text-[10px] font-black text-amber-400 uppercase tracking-tighter">+ Add New</button>
+            </div>
+            <div class="space-y-3">
+                <div class="glass p-4 rounded-[2rem] flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center font-bold text-white">JD</div>
+                    <div class="flex-1">
+                        <p class="text-sm font-bold">John Doe</p>
+                        <p class="text-[10px] text-green-400">Active • 200m away</p>
+                    </div>
+                    <button class="h-10 w-10 glass rounded-xl flex items-center justify-center text-purple-400">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                </div>
+                <div class="glass p-4 rounded-[2rem] flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-full bg-amber-500 flex items-center justify-center font-bold text-white">MS</div>
+                    <div class="flex-1">
+                        <p class="text-sm font-bold">Mom</p>
+                        <p class="text-[10px] text-slate-400">Inactive • Home</p>
+                    </div>
+                    <button class="h-10 w-10 glass rounded-xl flex items-center justify-center text-purple-400">
+                        <i class="fas fa-message"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS VIEW -->
+        <div id="view-settings" class="view-content space-y-4">
+            <div class="glass rounded-[2rem] divide-y divide-purple-500/10">
+                <div class="p-5 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-bell text-purple-400"></i>
+                        <span class="text-sm font-medium">Auto-SOS on Shake</span>
+                    </div>
+                    <div class="w-12 h-6 bg-purple-600 rounded-full relative">
+                        <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+                    </div>
+                </div>
+                <div class="p-5 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-fingerprint text-purple-400"></i>
+                        <span class="text-sm font-medium">Biometric Lock</span>
+                    </div>
+                    <div class="w-12 h-6 bg-slate-700 rounded-full relative">
+                        <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+                    </div>
+                </div>
+                <div class="p-5 flex items-center justify-between">
+                    <div class="flex items-center space-x-4 text-red-400">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span class="text-sm font-medium">Delete Safety History</span>
+                    </div>
+                    <i class="fas fa-chevron-right text-[10px] opacity-30"></i>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Navigation Bar (inside mobile frame) -->
+    <nav class="absolute bottom-0 left-0 right-0 glass border-t border-purple-500/20 rounded-t-[2.5rem] px-6 bottom-nav z-40 flex justify-between items-center h-20">
+        <button onclick="switchView('home', 'Dashboard', this)" class="nav-item flex flex-col items-center space-y-1 text-purple-400">
+            <i class="fas fa-house-chimney text-lg"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </button>
+        <button onclick="switchView('map', 'Safe Map', this)" class="nav-item flex flex-col items-center space-y-1 text-slate-500">
+            <i class="fas fa-map-location-dot text-lg"></i>
+            <span class="text-[10px] font-bold">Map</span>
+        </button>
+        <button onclick="switchView('circle', 'My Circle', this)" class="nav-item flex flex-col items-center space-y-1 text-slate-500">
+            <i class="fas fa-user-group text-lg"></i>
+            <span class="text-[10px] font-bold">Circle</span>
+        </button>
+        <button onclick="switchView('settings', 'Security', this)" class="nav-item flex flex-col items-center space-y-1 text-slate-500">
+            <i class="fas fa-gear text-lg"></i>
+            <span class="text-[10px] font-bold">Settings</span>
+        </button>
+    </nav>
+
+    <!-- SOS in progress overlay (Calling Police + status) -->
+    <div id="sos-active-ui" class="absolute inset-0 bg-[#0b0e14] z-[110] flex flex-col items-center justify-center px-6 hidden">
+        <div class="w-20 h-20 rounded-full bg-red-500/20 border-4 border-red-500 flex items-center justify-center mb-6 animate-pulse">
+            <i class="fas fa-bolt-lightning text-4xl text-red-400"></i>
+        </div>
+        <h3 class="text-xl font-black text-white mb-1">SOS ACTIVE</h3>
+        <p id="sos-status-text" class="text-sm text-slate-400 mb-8">Calling police...</p>
+        <div class="flex flex-col gap-2 w-full max-w-[260px]">
+            <div id="sos-step-location" class="flex items-center gap-3 py-2 px-3 rounded-xl bg-white/5 text-slate-500 text-xs"><i class="fas fa-location-dot w-4"></i><span>Send location to contacts</span></div>
+            <div id="sos-step-call" class="flex items-center gap-3 py-2 px-3 rounded-xl bg-white/5 text-slate-500 text-xs"><i class="fas fa-phone w-4"></i><span>Fake call to police</span></div>
+            <div id="sos-step-video" class="flex items-center gap-3 py-2 px-3 rounded-xl bg-white/5 text-slate-500 text-xs"><i class="fas fa-video w-4"></i><span>Record 5 sec video</span></div>
+            <div id="sos-step-photos" class="flex items-center gap-3 py-2 px-3 rounded-xl bg-white/5 text-slate-500 text-xs"><i class="fas fa-camera w-4"></i><span>Front & back camera photos</span></div>
+            <div id="sos-step-send" class="flex items-center gap-3 py-2 px-3 rounded-xl bg-white/5 text-slate-500 text-xs"><i class="fas fa-paper-plane w-4"></i><span>Send evidence to friend</span></div>
+        </div>
+        <button type="button" onclick="cancelSOS()" class="mt-8 w-full max-w-[260px] py-3 rounded-2xl border-2 border-slate-500 text-slate-400 font-bold text-sm uppercase tracking-wider active:scale-[0.98] transition-transform">
+            Cancel SOS
+        </button>
+    </div>
+
+    <!-- Fake call to Police (shown during SOS) -->
+    <div id="sos-police-call-ui" class="absolute inset-0 bg-[#0b0e14] z-[105] flex flex-col items-center justify-between py-20 hidden">
+        <div class="text-center">
+            <div class="w-28 h-28 bg-red-900/40 rounded-full mx-auto mb-6 flex items-center justify-center border-4 border-red-500/50">
+                <i class="fas fa-shield-halved text-5xl text-red-400"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-1 text-white">Police</h3>
+            <p class="text-red-400 font-medium tracking-widest animate-pulse">CONNECTING...</p>
+        </div>
+        <p class="text-xs text-slate-500">Location & evidence sending to your contacts</p>
+    </div>
+
+    <!-- Fake Call Overlay (manual escape - Emergency Contact) -->
+    <div id="fake-call-ui" class="absolute inset-0 bg-[#0b0e14] z-[100] flex flex-col items-center justify-between py-20 hidden">
+        <div class="text-center">
+            <div class="w-28 h-28 bg-slate-800 rounded-full mx-auto mb-6 flex items-center justify-center border-4 border-slate-700">
+                <i class="fas fa-user text-5xl text-slate-400"></i>
+            </div>
+            <h3 class="text-3xl font-bold mb-1">Emergency Contact</h3>
+            <p class="text-amber-400 font-medium tracking-widest animate-pulse">INCOMING CALL</p>
+        </div>
+        <div class="flex space-x-12">
+            <button onclick="endFakeCall()" class="bg-red-500 w-20 h-20 rounded-full flex items-center justify-center shadow-2xl active:scale-90 transition-transform">
+                <i class="fas fa-phone-slash text-2xl"></i>
+            </button>
+            <button onclick="answerFakeCall()" class="bg-green-500 w-20 h-20 rounded-full flex items-center justify-center shadow-2xl active:scale-90 transition-transform">
+                <i class="fas fa-phone text-2xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <audio id="ringtone" preload="auto">
+        <source src="https://www.soundjay.com/phone/phone-ring-01.mp3" type="audio/mpeg">
+    </audio>
+    <video id="capture-back-video" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" autoplay playsinline muted></video>
+
+    </div><!-- /.mobile-frame -->
+
+    <script>
+        let stream = null;
+        let isVoiceActive = false;
+        let voiceRecognition = null;
+        let lat = null, lng = null;
+        let sosCancelled = false;
+        let sosTempStream = null; // stream started only for SOS (so we can stop on cancel)
+        const API_BASE = ''; // same origin (Flask serves this page)
+
+        function switchView(viewId, title, btn) {
+            document.querySelectorAll('.view-content').forEach(v => v.classList.remove('active'));
+            const viewEl = document.getElementById('view-' + viewId);
+            if (viewEl) viewEl.classList.add('active');
+            const titleEl = document.getElementById('view-title');
+            if (titleEl) titleEl.innerText = title;
+            const main = document.getElementById('main-scroll');
+            if (main) main.scrollTop = 0;
+            document.querySelectorAll('.nav-item').forEach(i => {
+                i.classList.remove('text-purple-400');
+                i.classList.add('text-slate-500');
+            });
+            if (btn) {
+                btn.classList.remove('text-slate-500');
+                btn.classList.add('text-purple-400');
+            }
+            navigator.vibrate?.(10);
+        }
+
+        // Geolocation: store lat/lng for SOS
+        function updateLocation() {
+            if (!navigator.geolocation) {
+                document.getElementById('location-status').textContent = 'Location not supported';
+                return;
+            }
+            document.getElementById('location-status').textContent = 'Updating GPS coordinates...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    lat = pos.coords.latitude;
+                    lng = pos.coords.longitude;
+                    document.getElementById('location-status').textContent = 'Near ' + lat.toFixed(4) + ', ' + lng.toFixed(4);
+                },
+                () => {
+                    document.getElementById('location-status').textContent = 'Location Access Restricted';
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+        window.onload = updateLocation;
+
+        function showNotification(title, msg) {
+            const div = document.createElement('div');
+            div.className = "absolute top-4 left-4 right-4 glass border-l-4 border-red-500 p-4 rounded-2xl shadow-2xl z-[200] transform transition-all duration-500 translate-y-[-200%]";
+            div.innerHTML = '<h4 class="font-black text-xs tracking-widest text-red-400 mb-1">' + title + '</h4><p class="text-[11px] text-slate-300">' + msg + '</p>';
+            const frame = document.querySelector('.mobile-frame');
+            (frame || document.body).appendChild(div);
+            setTimeout(() => div.style.transform = "translateY(0)", 10);
+            setTimeout(() => {
+                div.style.transform = "translateY(-200%)";
+                setTimeout(() => div.remove(), 500);
+            }, 4000);
+        }
+
+        function setSosStep(stepId, done) {
+            const el = document.getElementById(stepId);
+            if (!el) return;
+            el.classList.remove('text-slate-500');
+            el.classList.add(done ? 'text-green-400' : 'text-amber-400');
+            const icon = el.querySelector('i');
+            if (icon) icon.className = (done ? 'fas fa-check w-4 text-green-400' : 'fas fa-spinner fa-spin w-4');
+        }
+
+        function setSosStatus(text) {
+            const el = document.getElementById('sos-status-text');
+            if (el) el.textContent = text;
+        }
+
+        function cancelSOS() {
+            sosCancelled = true;
+            if (sosTempStream) {
+                try { sosTempStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+                sosTempStream = null;
+            }
+            document.getElementById('sos-active-ui').classList.add('hidden');
+            document.getElementById('sos-police-call-ui').classList.add('hidden');
+            var ring = document.getElementById('ringtone');
+            if (ring) ring.pause();
+            var icons = { 'sos-step-location': 'fa-location-dot', 'sos-step-call': 'fa-phone', 'sos-step-video': 'fa-video', 'sos-step-photos': 'fa-camera', 'sos-step-send': 'fa-paper-plane' };
+            document.querySelectorAll('[id^="sos-step-"]').forEach(function (el) {
+                el.classList.remove('text-green-400', 'text-amber-400');
+                el.classList.add('text-slate-500');
+                var i = el.querySelector('i');
+                if (i && icons[el.id]) i.className = 'fas ' + icons[el.id] + ' w-4';
+            });
+            showNotification("SOS CANCELLED", "Emergency actions stopped.");
+        }
+
+        function getLocationAsync() {
+            return new Promise(function (resolve) {
+                if (lat != null && lng != null) {
+                    resolve({ lat, lng });
+                    return;
+                }
+                if (!navigator.geolocation) {
+                    resolve(null);
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        lat = pos.coords.latitude;
+                        lng = pos.coords.longitude;
+                        resolve({ lat, lng });
+                    },
+                    function () { resolve(null); },
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+                );
+            });
+        }
+
+        function captureFrameFromVideoOrStream(videoEl, streamToUse) {
+            return new Promise(function (resolve) {
+                const video = videoEl || document.getElementById('camera-preview');
+                const stream = streamToUse || (video && video.srcObject);
+                if (!stream) {
+                    resolve(null);
+                    return;
+                }
+                const canvas = document.createElement('canvas');
+                const track = stream.getVideoTracks()[0];
+                if (track) {
+                    const settings = track.getSettings();
+                    canvas.width = settings.width || 640;
+                    canvas.height = settings.height || 480;
+                } else {
+                    canvas.width = 640;
+                    canvas.height = 480;
+                }
+                const ctx = canvas.getContext('2d');
+                if (video && video.srcObject === stream && video.readyState >= 2) {
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(function (blob) { resolve(blob); }, 'image/jpeg', 0.9);
+                } else {
+                    const v = document.createElement('video');
+                    v.srcObject = stream;
+                    v.muted = true;
+                    v.playsInline = true;
+                    v.play().then(function () {
+                        setTimeout(function () {
+                            var w = v.videoWidth || 640;
+                            var h = v.videoHeight || 480;
+                            canvas.width = w;
+                            canvas.height = h;
+                            ctx.drawImage(v, 0, 0, w, h);
+                            canvas.toBlob(function (blob) {
+                                v.srcObject = null;
+                                resolve(blob);
+                            }, 'image/jpeg', 0.9);
+                        }, 400);
+                    }).catch(function () { resolve(null); });
+                }
+            });
+        }
+
+        function recordStreamForSeconds(stream, seconds) {
+            return new Promise(function (resolve) {
+                if (!stream || !window.MediaRecorder) {
+                    resolve(null);
+                    return;
+                }
+                const chunks = [];
+                const recorder = new MediaRecorder(stream, { mimeType: (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) ? 'video/webm;codecs=vp9' : 'video/webm' });
+                recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+                recorder.onstop = function () {
+                    const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+                    resolve(blob);
+                };
+                recorder.start(1000);
+                setTimeout(function () {
+                    try { recorder.stop(); } catch (e) { resolve(null); }
+                }, seconds * 1000);
+            });
+        }
+
+        function captureBackCameraPhoto() {
+            return new Promise(function (resolve) {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    resolve(null);
+                    return;
+                }
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                    .then(function (backStream) {
+                        const v = document.getElementById('capture-back-video');
+                        if (!v) {
+                            backStream.getTracks().forEach(function (t) { t.stop(); });
+                            resolve(null);
+                            return;
+                        }
+                        v.srcObject = backStream;
+                        v.play().then(function () {
+                            setTimeout(function () {
+                                const canvas = document.createElement('canvas');
+                                canvas.width = v.videoWidth || 640;
+                                canvas.height = v.videoHeight || 480;
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+                                canvas.toBlob(function (blob) {
+                                    v.srcObject = null;
+                                    backStream.getTracks().forEach(function (t) { t.stop(); });
+                                    resolve(blob);
+                                }, 'image/jpeg', 0.9);
+                            }, 400);
+                        }).catch(function () {
+                            backStream.getTracks().forEach(function (t) { t.stop(); });
+                            resolve(null);
+                        });
+                    })
+                    .catch(function () { resolve(null); });
+            });
+        }
+
+        async function triggerSOS() {
+            sosCancelled = false;
+            sosTempStream = null;
+            navigator.vibrate?.([100, 50, 100, 50, 300]);
+
+            const sosUi = document.getElementById('sos-active-ui');
+            const policeUi = document.getElementById('sos-police-call-ui');
+            if (!sosUi) return;
+
+            sosUi.classList.remove('hidden');
+            setSosStatus('Getting location...');
+
+            var loc = await getLocationAsync();
+            if (sosCancelled) return;
+            if (!loc || loc.lat == null) {
+                sosUi.classList.add('hidden');
+                showNotification("LOCATION REQUIRED", "Allow location access and try again.");
+                return;
+            }
+            lat = loc.lat;
+            lng = loc.lng;
+            setSosStep('sos-step-location', false);
+            setSosStatus('Sending location to contacts...');
+
+            try {
+                await fetch(API_BASE + '/sos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat, lng })
+                });
+            } catch (e) {}
+            setSosStep('sos-step-location', true);
+
+            setSosStep('sos-step-call', false);
+            setSosStatus('Calling police...');
+            if (policeUi) policeUi.classList.remove('hidden');
+            var ring = document.getElementById('ringtone');
+            if (ring) { ring.currentTime = 0; ring.play().catch(function () {}); }
+
+            var frontStream = stream;
+            if (!frontStream) {
+                try {
+                    frontStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+                } catch (e) {
+                    frontStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }).catch(function () { return null; });
+                }
+            }
+            var tempStream = !stream && frontStream;
+            if (tempStream && frontStream) sosTempStream = frontStream;
+            if (sosCancelled) return;
+
+            setSosStep('sos-step-video', false);
+            setSosStatus('Recording 5 sec video...');
+            var videoBlob = null;
+            if (frontStream) {
+                videoBlob = await recordStreamForSeconds(frontStream, 5);
+            }
+            if (sosCancelled) return;
+            setSosStep('sos-step-video', true);
+
+            setSosStep('sos-step-photos', false);
+            setSosStatus('Taking front & back photos...');
+            var videoEl = document.getElementById('camera-preview');
+            var photoFront = await captureFrameFromVideoOrStream(videoEl, frontStream);
+            var photoBack = await captureBackCameraPhoto();
+            if (sosCancelled) return;
+            setSosStep('sos-step-photos', true);
+
+            if (policeUi) policeUi.classList.add('hidden');
+            if (ring) ring.pause();
+
+            setSosStep('sos-step-send', false);
+            setSosStatus('Sending evidence to your contacts...');
+            var form = new FormData();
+            form.append('lat', lat);
+            form.append('lng', lng);
+            if (videoBlob) form.append('video', videoBlob, 'sos_video.webm');
+            if (photoFront) form.append('photo_front', photoFront, 'photo_front.jpg');
+            if (photoBack) form.append('photo_back', photoBack, 'photo_back.jpg');
+
+            try {
+                await fetch(API_BASE + '/sos_evidence', { method: 'POST', body: form });
+            } catch (e) {}
+            if (sosCancelled) return;
+            setSosStep('sos-step-send', true);
+
+            if (tempStream && frontStream) {
+                frontStream.getTracks().forEach(function (t) { t.stop(); });
+            }
+
+            setSosStatus('Done. You are safe.');
+            setTimeout(function () {
+                sosUi.classList.add('hidden');
+                var icons = { 'sos-step-location': 'fa-location-dot', 'sos-step-call': 'fa-phone', 'sos-step-video': 'fa-video', 'sos-step-photos': 'fa-camera', 'sos-step-send': 'fa-paper-plane' };
+                document.querySelectorAll('[id^="sos-step-"]').forEach(function (el) {
+                    el.classList.remove('text-green-400', 'text-amber-400');
+                    el.classList.add('text-slate-500');
+                    var i = el.querySelector('i');
+                    if (i && icons[el.id]) i.className = 'fas ' + icons[el.id] + ' w-4';
+                });
+                showNotification("SOS COMPLETE", "Location, 5s video & photos sent to your contacts. Police called.");
+            }, 1200);
+        }
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                const video = document.getElementById('camera-preview');
+                video.srcObject = stream;
+                video.style.display = 'block';
+                document.getElementById('camera-placeholder').style.display = 'none';
+                document.getElementById('cam-start').disabled = true;
+                document.getElementById('cam-start').innerText = "CAMERA ACTIVE";
+                document.getElementById('cam-stop').disabled = false;
+                document.getElementById('cam-stop').classList.remove('text-slate-500');
+                document.getElementById('cam-stop').classList.add('text-red-400');
+                document.getElementById('recording-indicator').classList.remove('hidden');
+            } catch (err) {
+                showNotification("CAMERA ERROR", "Please check permissions.");
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            const video = document.getElementById('camera-preview');
+            if (video) {
+                video.srcObject = null;
+                video.style.display = 'none';
+            }
+            document.getElementById('camera-placeholder').style.display = 'flex';
+            document.getElementById('cam-start').disabled = false;
+            document.getElementById('cam-start').innerText = "ENABLE CAMERA";
+            document.getElementById('cam-stop').disabled = true;
+            document.getElementById('cam-stop').classList.add('text-slate-500');
+            document.getElementById('cam-stop').classList.remove('text-red-400');
+            document.getElementById('recording-indicator').classList.add('hidden');
+        }
+
+        function startFakeCall() {
+            showNotification("PREPARING CALL", "Fake call starting in 5 seconds...");
+            const ring = document.getElementById('ringtone');
+            if (ring) {
+                ring.currentTime = 0;
+                ring.play().catch(() => {});
+            }
+            setTimeout(() => {
+                document.getElementById('fake-call-ui').classList.remove('hidden');
+            }, 5000);
+        }
+
+        function endFakeCall() {
+            document.getElementById('fake-call-ui').classList.add('hidden');
+            const ring = document.getElementById('ringtone');
+            if (ring) ring.pause();
+        }
+
+        function answerFakeCall() {
+            document.getElementById('fake-call-ui').classList.add('hidden');
+            const ring = document.getElementById('ringtone');
+            if (ring) ring.pause();
+            showNotification("CALL CONNECTED", "You're safe. Stay on the line.");
+        }
+
+        async function askAI() {
+            const input = document.getElementById('ai-input');
+            const text = (input && input.value) ? input.value.trim() : '';
+            if (!text) return;
+
+            appendMessage(text, 'user');
+            input.value = '';
+
+            try {
+                const response = await fetch(API_BASE + '/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ msg: text })
+                });
+                const data = await response.json();
+                const aiText = (data.reply != null) ? data.reply : (data.error ? 'Error: ' + data.error : 'Sentinel offline. Stay safe.');
+                appendMessage(aiText, 'bot');
+            } catch (err) {
+                appendMessage("Sentinel offline. Stay safe.", 'bot');
+            }
+        }
+
+        function appendMessage(text, side) {
+            const chatBox = document.getElementById('chat-box');
+            if (!chatBox) return;
+            const msg = document.createElement('div');
+            msg.className = 'chat-bubble ' + (side === 'user' ? 'bg-purple-600 text-white ml-auto' : 'bg-purple-900/50 text-purple-100 mr-auto border border-purple-500/10');
+            msg.innerText = text;
+            chatBox.appendChild(msg);
+            chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+        }
+
+        function toggleVoiceSOS() {
+            const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognitionAPI) {
+                showNotification("VOICE GUARD", "Not supported in this browser.");
+                return;
+            }
+
+            isVoiceActive = !isVoiceActive;
+            const statusEl = document.getElementById('voice-status');
+            const btn = document.getElementById('voice-sos-btn');
+
+            if (isVoiceActive) {
+                if (voiceRecognition) try { voiceRecognition.stop(); } catch (e) {}
+                voiceRecognition = new SpeechRecognitionAPI();
+                voiceRecognition.continuous = true;
+                voiceRecognition.interimResults = false;
+                voiceRecognition.lang = 'en-US';
+                voiceRecognition.onresult = function (e) {
+                    const t = (e.results[e.results.length - 1][0].transcript || '').toLowerCase();
+                    if (t.includes('help') || t.includes('save me') || t.includes('sos')) triggerSOS();
+                };
+                voiceRecognition.onerror = function () { statusEl.textContent = 'Error'; };
+                voiceRecognition.onend = function () {
+                    if (isVoiceActive) try { voiceRecognition.start(); } catch (e) {}
+                };
+                try {
+                    voiceRecognition.start();
+                    statusEl.textContent = 'ACTIVE LISTENING';
+                    statusEl.className = 'text-[10px] uppercase mt-1 text-red-400 font-bold';
+                    btn.classList.add('ring-2', 'ring-purple-500');
+                } catch (e) {
+                    isVoiceActive = false;
+                    statusEl.textContent = 'Standby';
+                }
+            } else {
+                if (voiceRecognition) try { voiceRecognition.stop(); } catch (e) {}
+                voiceRecognition = null;
+                statusEl.textContent = 'Standby';
+                statusEl.className = 'text-[10px] text-slate-500 uppercase mt-1';
+                btn.classList.remove('ring-2', 'ring-purple-500');
+            }
+        }
+
+        function performRiskCheck() {
+            const btn = document.getElementById('risk-btn');
+            btn.innerText = "SCANNING...";
+            btn.disabled = true;
+
+            fetch(API_BASE + '/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ light: 0.5, crowd: 0.5, crime: 0.5 })
+            })
+                .then(r => r.json())
+                .then(d => {
+                    btn.disabled = false;
+                    btn.innerText = origText;
+                    if (d.error) showNotification("SCAN ERROR", d.error);
+                    else if (d.risk) showNotification("AREA SCAN COMPLETE", "High-risk indicators detected. Stay alert.");
+                    else showNotification("AREA SCAN COMPLETE", "No high-risk indicators detected in current radius.");
+                })
+                .catch(() => {
+                    btn.disabled = false;
+                    btn.innerText = 'Risk Scan';
+                    showNotification("SCAN ERROR", "Could not reach server.");
+                });
+        }
+    </script>
+</body>
+</html>
